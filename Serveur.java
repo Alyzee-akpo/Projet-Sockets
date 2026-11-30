@@ -13,33 +13,24 @@ public class Serveur {
                 Socket client = serveur.accept();
                 System.out.println("Client connecté : " + client.getInetAddress());
 
-                // Un thread par client pour en gérer plusieurs en même temps
-                new Thread(() -> gererClient(client)).start();
+                BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
+                PrintWriter out = new PrintWriter(client.getOutputStream(), true);
+
+                String message;
+                while ((message = in.readLine()) != null) {
+                    System.out.println("Reçu : " + message);
+                    if (message.equalsIgnoreCase("bye")) {
+                        out.println("Au revoir !");
+                        break;
+                    }
+                    out.println("Serveur : " + message); // renvoie le message (écho)
+                }
+
+                client.close();
+                System.out.println("Client déconnecté");
             }
         } catch (IOException e) {
             System.err.println("Erreur serveur : " + e.getMessage());
-        }
-    }
-
-    private static void gererClient(Socket client) {
-        try (
-            BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
-            PrintWriter out = new PrintWriter(client.getOutputStream(), true)
-        ) {
-            String message;
-            while ((message = in.readLine()) != null) {
-                System.out.println("Reçu : " + message);
-                if (message.equalsIgnoreCase("bye")) {
-                    out.println("Au revoir !");
-                    break;
-                }
-                out.println("Serveur : " + message); // renvoie le message (écho)
-            }
-        } catch (IOException e) {
-            System.err.println("Erreur client : " + e.getMessage());
-        } finally {
-            try { client.close(); } catch (IOException ignored) {}
-            System.out.println("Client déconnecté");
         }
     }
 }
